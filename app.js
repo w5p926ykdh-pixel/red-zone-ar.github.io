@@ -7,7 +7,7 @@ const ctx = canvas.getContext("2d");
 let stream = null, landmarker = null, peer = null, connection = null;
 let facing = "user", lastVideoTime = -1, lastPoseSend = 0, lastPulse = 0;
 let score = 0, roundStarted = 0, timerInterval = null, remoteName = "Friend";
-let remotePose = null;
+let remotePose = null, remoteTracking = false;
 
 const edges = [[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]];
 const showToast = (message) => { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(showToast.t); showToast.t=setTimeout(()=>el.classList.remove("show"),2600); };
@@ -27,10 +27,9 @@ async function loadPoseModel(){
   if(landmarker) return landmarker;
   $("tracking-label").textContent="LOADING POSE MODEL…";
   const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  landmarker=await PoseLandmarker.createFromOptions(vision,{
-    baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},
-    runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5
-  });
+  const options={baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5};
+  try{landmarker=await PoseLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:"GPU"}});}
+  catch{landmarker=await PoseLandmarker.createFromOptions(vision,options);}
   return landmarker;
 }
 
@@ -93,7 +92,7 @@ function renderPlayers(connected){
   const self=$("player-name").value.trim().slice(0,16)||"Player";
   $("self-name").innerHTML=escapeText(self)+' <small>YOU</small>';
   $("player-count").textContent=connected?"2 / 2":"1 / 2";
-  const remote=connected?'<div class="player-row"><span class="player-orb remote"></span><span>'+escapeText(remoteName)+' <small>LIVE</small></span><b>CONNECTED</b></div>':'<div class="player-row waiting"><span class="player-orb"></span><span>Waiting for player…</span><b>—</b></div>';
+  const remote=connected?'<div class="player-row"><span class="player-orb remote"></span><span>'+escapeText(remoteName)+' <small>'+(remoteTracking?"POSE LIVE":"LIVE")+'</small></span><b>CONNECTED</b></div>':'<div class="player-row waiting"><span class="player-orb"></span><span>Waiting for player…</span><b>—</b></div>';
   $("player-list").innerHTML='<div class="player-row"><span class="player-orb self"></span><span>'+escapeText(self)+' <small>YOU</small></span><b>READY</b></div>'+remote;
   $("pulse-btn").disabled=!connected;
   $("pulse-hint").textContent=connected?"Tap to send a virtual tag pulse.":"Connect to another player to start tagging.";
@@ -122,7 +121,7 @@ function attachConnection(conn){
       remoteName=String(data.name||"Friend").slice(0,16);
       renderPlayers(true);
     }
-    if(data.type==="pose" && Array.isArray(data.points)){remotePose=data.points;}
+    if(data.type==="pose" && Array.isArray(data.points)){remotePose=data.points;if(!remoteTracking){remoteTracking=true;renderPlayers(true);}}
     if(data.type==="tag"){
       showToast("✳ "+String(data.name||"A player")+" sent you a virtual pulse!");
       $("camera-stage").classList.remove("tag-flash");void $("camera-stage").offsetWidth;$("camera-stage").classList.add("tag-flash");
