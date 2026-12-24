@@ -21,9 +21,15 @@
       <div class="dancer" id="dancer" aria-label="Dans eden emoji">🕺</div>
       <div class="floor-caption" id="floor-caption">DANSÇI BEKLEMEDE...</div>
     </div>
+    <div class="music-box">
+      <label class="upload-button" for="music-file">🎵 KENDİ MÜZİĞİNİ YÜKLE</label>
+      <input id="music-file" type="file" accept="audio/*">
+      <span id="file-name">Henüz şarkı seçilmedi</span>
+    </div>
+    <audio id="music-player" loop></audio>
     <div class="buttons">
       <button class="start" id="start">🪩 DANSI BAŞLAT</button>
-      <button class="stop" id="stop" disabled>YETER, DİZLERİM AĞRIDI</button>
+      <button class="stop" id="stop" disabled>DANSI DURDUR</button>
     </div>
     <p class="status" id="status" aria-live="polite">Sistem hazır. Dans yeteneği aranmayacak.</p>
     <div class="fineprint"><span>⚠️</span> Uyarı: Aşırı saçmalık içerir. Dans etmek tamamen isteğe bağlıdır. Kimseyi zorlamıyoruz, sadece patatesler ısrarcı.</div>
