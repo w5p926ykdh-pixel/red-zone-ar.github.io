@@ -4,51 +4,41 @@ const floor=document.getElementById("dance-floor");
 const dancer=document.getElementById("dancer");
 const caption=document.getElementById("floor-caption");
 const statusLine=document.getElementById("status");
-let audio=null, beatTimer=null, beat=0, melodyTimer=null;
-const notes=[392,523,659,523,440,587,784,587];
-function beep(freq,duration,when,type="square",volume=.045){
-  if(!audio)return;
-  const osc=audio.createOscillator(),gain=audio.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,when);
-  gain.gain.setValueAtTime(.0001,when);
-  gain.gain.exponentialRampToValueAtTime(volume,when+.012);
-  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(gain);gain.connect(audio.destination);
-  osc.start(when);osc.stop(when+duration+.02);
-}
-function kick(when){
-  if(!audio)return;
-  const osc=audio.createOscillator(),gain=audio.createGain();
-  osc.type="sine";osc.frequency.setValueAtTime(130,when);osc.frequency.exponentialRampToValueAtTime(42,when+.13);
-  gain.gain.setValueAtTime(.16,when);gain.gain.exponentialRampToValueAtTime(.001,when+.15);
-  osc.connect(gain);gain.connect(audio.destination);osc.start(when);osc.stop(when+.16);
-}
-function tick(){
-  if(!audio)return;
-  const now=audio.currentTime;
-  if(beat%4===0)kick(now);
-  if(beat%2===1)beep(110,.035,now,"square",.018);
-  beep(notes[beat%notes.length],.11,now+.03,"square",.035);
-  beat++;
-}
+const musicInput=document.getElementById("music-file");
+const musicPlayer=document.getElementById("music-player");
+const fileName=document.getElementById("file-name");
+let musicUrl=null;
+musicInput.addEventListener("change",()=>{
+  const file=musicInput.files&&musicInput.files[0];
+  if(!file)return;
+  if(musicUrl)URL.revokeObjectURL(musicUrl);
+  musicUrl=URL.createObjectURL(file);
+  musicPlayer.src=musicUrl;
+  fileName.textContent=file.name;
+  statusLine.textContent="Şarkı hazır. Dansı başlatınca çalacak!";
+});
 async function startDance(){
-  try{
-    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-    if(audio.state==="suspended")await audio.resume();
-    clearInterval(beatTimer);
-    floor.classList.add("playing");
-    dancer.textContent="🕺";
-    caption.textContent="PATATES DİSKOSU AÇILDI";
-    statusLine.textContent="Ritim: PATATES PATATES PATATES 🥔";
-    startButton.disabled=true;stopButton.disabled=false;
-    beat=0;tick();beatTimer=setInterval(tick,280);
-  }catch(error){
-    statusLine.textContent="Tarayıcı sesi başlatamadı. Animasyon yine de çalışabilir!";
-    floor.classList.add("playing");startButton.disabled=true;stopButton.disabled=false;
+  floor.classList.add("playing");
+  dancer.textContent="🕺";
+  caption.textContent="PATATES DİSKOSU AÇILDI";
+  startButton.disabled=true;stopButton.disabled=false;
+  if(musicUrl){
+    try{
+      musicPlayer.currentTime=0;
+      await musicPlayer.play();
+      statusLine.textContent="DJ sensin. "+fileName.textContent+" çalıyor! 🪩";
+    }catch(error){
+      statusLine.textContent="Müzik başlatılamadı. Tekrar DANSI BAŞLAT düğmesine bas.";
+      startButton.disabled=false;stopButton.disabled=true;
+      floor.classList.remove("playing");
+    }
+  }else{
+    statusLine.textContent="Müzik seçmedin. Dans sessiz modda devam ediyor. 🥔";
   }
 }
 function stopDance(){
-  clearInterval(beatTimer);beatTimer=null;
+  musicPlayer.pause();
+  musicPlayer.currentTime=0;
   floor.classList.remove("playing");
   caption.textContent="DANSÇI MOLA VERİYOR";
   statusLine.textContent="Görev tamamlandı. Patatesler seninle gurur duyuyor.";
@@ -57,4 +47,7 @@ function stopDance(){
 }
 startButton.addEventListener("click",startDance);
 stopButton.addEventListener("click",stopDance);
-window.addEventListener("pagehide",()=>{clearInterval(beatTimer);if(audio)audio.close();});
+window.addEventListener("pagehide",()=>{
+  musicPlayer.pause();
+  if(musicUrl)URL.revokeObjectURL(musicUrl);
+});
