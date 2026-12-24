@@ -33,5 +33,5 @@ The browser loads MediaPipe Tasks Vision and PeerJS from public CDNs. PeerJS use
 ## Current prototype limits
 - One-to-one rooms; no matchmaking or persistent accounts.
 - The room code is a PeerJS peer ID, not a permanent room.
-- Pose landmarks are exchanged as data, but the current interface uses them for live tracking state rather than rendering a remote camera feed.
+- Pose landmarks are exchanged as data and rendered as a small remote-player hologram. No remote camera feed is sent.
 - Safari/iOS performance depends on device and browser support for WebGL and camera APIs.
