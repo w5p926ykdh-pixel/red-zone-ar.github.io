@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b14">
+  <meta name="description" content="ShootieWootie — a camera-powered, multiplayer AR pulse-tag game.">
+  <title>ShootieWootie — AR Pulse Tag</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23090b14'/%3E%3Cpath d='M50 12 61 39 89 50 61 61 50 89 39 61 11 50 39 39Z' fill='%2368f7ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ShootieWootie home"><span class="brand-mark">✳</span><span>SHOOTIE<span class="brand-light">WOOTIE</span></span></a>
+    <div class="top-status"><span class="live-dot"></span><span id="connection-label">OFFLINE</span></div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span></span> REAL-WORLD PLAY. DIGITAL-ONLY TAGS.</div>
+      <h1>YOUR WORLD.<br><span>YOUR ARENA.</span></h1>
+      <p class="intro-copy">A camera-powered multiplayer arena. Your movements become glowing player signals. Tag friends with virtual pulses. No physical weapons, no video sharing.</p>
+    </section>
+
+    <section class="arena-layout">
+      <div class="camera-panel panel">
+        <div class="panel-heading"><div><span class="tiny-label">01 / YOUR VIEW</span><h2>Live camera</h2></div><span class="camera-state" id="camera-state">CAMERA OFF</span></div>
+        <div class="camera-stage" id="camera-stage">
+          <video id="camera" autoplay muted playsinline></video>
+          <canvas id="pose-canvas"></canvas>
+          <div class="camera-placeholder" id="camera-placeholder"><div class="scan-icon">⌗</div><strong>Your arena is waiting.</strong><span>Enable your camera to see your movement mapped into the arena.</span></div>
+          <div class="stage-reticle reticle-one"></div><div class="stage-reticle reticle-two"></div>
+          <div class="stage-coords">SW / CAM-01</div>
+          <div class="stage-footer"><span id="tracking-label">POSE TRACKING STANDBY</span><span>VIDEO STAYS ON THIS DEVICE</span></div>
+        </div>
+        <div class="camera-actions">
+          <button class="btn btn-primary" id="camera-btn">Enable camera <span>↗</span></button>
+          <button class="btn btn-quiet" id="flip-btn" disabled>Flip camera</button>
+        </div>
+        <p class="privacy-note"><span>◈</span> Camera frames are processed on your device and are never sent to other players.</p>
+      </div>
+
+      <aside class="side-column">
+        <div class="panel room-panel">
+          <div class="panel-heading"><div><span class="tiny-label">02 / MULTIPLAYER</span><h2>Enter an arena</h2></div><span class="room-icon">⌘</span></div>
+          <label for="player-name">PLAYER NAME</label>
+          <input id="player-name" maxlength="16" placeholder="Choose a callsign" value="Player">
+          <div class="room-buttons"><button class="btn btn-primary" id="host-btn">Create room</button><button class="btn btn-outline" id="join-toggle">Join room</button></div>
+          <div class="join-row hidden" id="join-row"><input id="room-code" maxlength="24" placeholder="Room code"><button class="btn btn-outline" id="join-btn">Join</button></div>
+          <div class="room-code-box hidden" id="room-box"><span>SHARE THIS ROOM CODE</span><div><strong id="room-code-display">—</strong><button id="copy-code" aria-label="Copy room code">▣</button></div></div>
+          <div class="players-head"><span>PLAYERS</span><span id="player-count">1 / 2</span></div>
+          <div class="player-list" id="player-list"><div class="player-row"><span class="player-orb self"></span><span id="self-name">Player <small>YOU</small></span><b>READY</b></div><div class="player-row waiting"><span class="player-orb"></span><span>Waiting for player…</span><b>—</b></div></div>
+          <p class="room-hint" id="room-hint">Create a room, then share its code with a friend. Both players need camera access for pose tracking.</p>
+        </div>
+
+        <div class="panel score-panel">
+          <div class="panel-heading"><div><span class="tiny-label">03 / MATCH DATA</span><h2>Pulse score</h2></div><span class="score-symbol">✳</span></div>
+          <div class="score-grid"><div><span class="score-number" id="score">000</span><span class="score-caption">YOUR TAGS</span></div><div><span class="score-number" id="round-time">--:--</span><span class="score-caption">ROUND TIME</span></div></div>
+          <button class="btn btn-pulse" id="pulse-btn" disabled>Send virtual pulse <span>✳</span></button>
+          <p class="pulse-hint" id="pulse-hint">Connect to another player to start tagging.</p>
+        </div>
+      </aside>
+    </section>
+    <section class="how-section"><div class="eyebrow"><span></span> HOW TO PLAY</div><div class="how-grid"><article><b>01</b><h3>Open your camera</h3><p>Your device detects your pose locally and draws a neon player outline.</p></article><article><b>02</b><h3>Connect with a friend</h3><p>One player creates a room. The other joins with the room code.</p></article><article><b>03</b><h3>Pulse tag</h3><p>Send a virtual pulse to score a tag. It is an arcade game, not a physical combat simulator.</p></article></div></section>
+  </main>
+  <footer><span>SHOOTIEWOOTIE <span class="brand-light">/ PLAY SAFE</span></span><span>CAMERA DATA STAYS LOCAL · BUILT FOR THE WEB</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
