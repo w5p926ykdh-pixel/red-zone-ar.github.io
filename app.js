@@ -121,7 +121,6 @@ function attachConnection(conn){
     if(data.type==="hello"){
       remoteName=String(data.name||"Friend").slice(0,16);
       renderPlayers(true);
-      conn.send({type:"hello",name:$("player-name").value.trim().slice(0,16)||"Player"});
     }
     if(data.type==="pose" && Array.isArray(data.points)){remotePose=data.points;}
     if(data.type==="tag"){
