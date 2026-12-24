@@ -32,3 +32,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes floor{from{filter:hue-rotate(0)}to{filter:hue-rotate(70deg)}}
 @media(max-width:480px){body{padding:14px}.card{box-shadow:6px 6px 0 var(--ink)}h1{letter-spacing:-4px}.stamp{right:20px;top:75px;font-size:10px}.intro{max-width:85%;font-size:13px}.dance-floor{height:190px}.buttons{grid-template-columns:1fr}.confetti{font-size:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+.music-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px;border:2px dashed #171713;background:#f1e8c9}
+#music-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.upload-button{display:inline-block;background:var(--blue);border:2px solid var(--ink);padding:10px 12px;font:800 11px 'Space Grotesk',sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+#file-name{font:10px 'DM Mono',monospace;color:#555548;overflow-wrap:anywhere;flex:1;min-width:120px}
