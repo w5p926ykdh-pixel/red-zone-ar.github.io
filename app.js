@@ -11,6 +11,14 @@ let musicUrl=null;
 musicInput.addEventListener("change",()=>{
   const file=musicInput.files&&musicInput.files[0];
   if(!file)return;
+  const audioExtensions=["mp3","m4a","aac","wav","ogg","oga","opus","flac","aiff"];
+  const extension=file.name.split(".").pop().toLowerCase();
+  if(!(file.type.startsWith("audio/")||audioExtensions.includes(extension))){
+    musicInput.value="";
+    statusLine.textContent="Bu bir ses dosyası değil. Dosyalar uygulamasından MP3, M4A, WAV veya OGG seç. 🎵";
+    fileName.textContent="Henüz şarkı seçilmedi";
+    return;
+  }
   if(musicUrl)URL.revokeObjectURL(musicUrl);
   musicUrl=URL.createObjectURL(file);
   musicPlayer.src=musicUrl;
