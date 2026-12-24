@@ -4,6 +4,9 @@ const $ = (id) => document.getElementById(id);
 const video = $("camera");
 const canvas = $("pose-canvas");
 const ctx = canvas.getContext("2d");
+const remoteCanvas = $("remote-pose-canvas");
+const remoteCtx = remoteCanvas.getContext("2d");
+remoteCanvas.width=224; remoteCanvas.height=236;
 let stream = null, landmarker = null, peer = null, connection = null;
 let facing = "user", lastVideoTime = -1, lastPoseSend = 0, lastPulse = 0;
 let score = 0, roundStarted = 0, timerInterval = null, remoteName = "Friend";
@@ -88,6 +91,15 @@ function drawPose(points){
   ctx.shadowBlur=0;
 }
 
+function drawRemotePose(points){
+  const w=remoteCanvas.width,h=remoteCanvas.height;remoteCtx.clearRect(0,0,w,h);
+  if(!points)return;
+  remoteCtx.strokeStyle="#ff63b6";remoteCtx.fillStyle="#fff0f8";remoteCtx.lineWidth=4;remoteCtx.shadowColor="#ff63b6";remoteCtx.shadowBlur=10;
+  for(const [a,b] of edges){const p=points[a],q=points[b];if(!p||!q||p[2]<.35||q[2]<.35)continue;remoteCtx.beginPath();remoteCtx.moveTo(p[0]*w,p[1]*h);remoteCtx.lineTo(q[0]*w,q[1]*h);remoteCtx.stroke();}
+  for(const p of points){if(p[2]<.45)continue;remoteCtx.beginPath();remoteCtx.arc(p[0]*w,p[1]*h,4,0,Math.PI*2);remoteCtx.fill();}
+  remoteCtx.shadowBlur=0;
+}
+
 function renderPlayers(connected){
   const self=$("player-name").value.trim().slice(0,16)||"Player";
   $("self-name").innerHTML=escapeText(self)+' <small>YOU</small>';
@@ -121,13 +133,13 @@ function attachConnection(conn){
       remoteName=String(data.name||"Friend").slice(0,16);
       renderPlayers(true);
     }
-    if(data.type==="pose" && Array.isArray(data.points)){remotePose=data.points;if(!remoteTracking){remoteTracking=true;renderPlayers(true);}}
+    if(data.type==="pose" && Array.isArray(data.points)){remotePose=data.points;$("remote-ghost").classList.remove("hidden");drawRemotePose(remotePose);if(!remoteTracking){remoteTracking=true;renderPlayers(true);}}
     if(data.type==="tag"){
       showToast("✳ "+String(data.name||"A player")+" sent you a virtual pulse!");
       $("camera-stage").classList.remove("tag-flash");void $("camera-stage").offsetWidth;$("camera-stage").classList.add("tag-flash");
     }
   });
-  conn.on("close",()=>{connection=null;setStatus("DISCONNECTED");renderPlayers(false);showToast("The other player disconnected.");});
+  conn.on("close",()=>{connection=null;remoteTracking=false;remotePose=null;$("remote-ghost").classList.add("hidden");remoteCtx.clearRect(0,0,remoteCanvas.width,remoteCanvas.height);setStatus("DISCONNECTED");renderPlayers(false);showToast("The other player disconnected.");});
   conn.on("error",err=>{console.warn(err);showToast("Connection hiccup. Try reconnecting.");});
 }
 
